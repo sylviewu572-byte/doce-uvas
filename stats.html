@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>访问统计 · 十二颗葡萄</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#860f1b;color:#fff3d4;font:16px/1.7 system-ui,sans-serif}
+main{max-width:580px;margin:10vh auto;padding:24px}header{font:bold 21px Georgia;color:#ffdd7d}
+h1{font-size:30px;letter-spacing:.06em;margin:10px 0 28px}
+dl{background:#fff5d8;color:#86111c;border-radius:24px;display:flex;text-align:center;padding:25px 0}
+dl div{width:50%}dl div+div{border-left:1px solid #edbda8}dt{font-weight:600;font-size:15px}dd{margin:6px 0 0;font:bold clamp(24px,7vw,38px) system-ui;overflow-wrap:anywhere}
+section{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px}
+button{background:#ffdc79;color:#74131b;border:0;padding:10px 20px;font:bold 16px system-ui;white-space:nowrap;border-radius:32px;cursor:pointer}
+button:disabled{opacity:.6}footer{font-size:14px;margin-top:36px;border-top:1px solid #ffffff50;padding-top:16px}a{color:#ffdd7d}
+</style>
+<main>
+<header>Doce Uvas · 十二颗葡萄</header>
+<h1>跨年网页访问统计</h1>
+<dl><div><dt>独立访客（估算）</dt><dd id="uv">—</dd></div><div><dt>累计打开次数</dt><dd id="pv">—</dd></div></dl>
+<section><span id="status" role="status"></span><button type="button" id="refresh">刷新数据</button></section>
+<footer>自 2026 年 12 月 31 日接入起累计。查看或刷新此页不会增加计数。
+<p>同一访客反复打开会增加打开次数。换设备、共用网络、拦截统计或网络中断都可能造成误差。数据不代表当前在线人数。</p>
+<p>数据来自<a href="https://busuanzi.9420.ltd/" rel="noreferrer">不蒜子</a>，仅显示公开汇总。时间均为北京时间。</p></footer>
+</main>
+<script>
+const get = id => document.getElementById(id);
+async function refresh() {
+  get('refresh').disabled = true;
+  get('status').textContent = '正在查询…';
+  const ac = new AbortController();
+  const timer = setTimeout(() => ac.abort(), 9000);
+  try {
+    const r = await fetch('https://bsz.iirose.cn/api', {
+      headers: {'x-bsz-referer':'https://sylviewu572-byte.github.io/doce-uvas/'},
+      referrerPolicy:'no-referrer', credentials:'omit', cache:'no-store', signal:ac.signal
+    });
+    const {success,data} = await r.json();
+    if (!r.ok || !success || ![data.page_uv,data.page_pv].every(n=>Number.isSafeInteger(n)&&n>=0)) throw Error();
+    get('uv').textContent = data.page_uv.toLocaleString('zh-CN');
+    get('pv').textContent = data.page_pv.toLocaleString('zh-CN');
+    get('status').textContent = '更新于 ' + new Date().toLocaleTimeString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false});
+  } catch {
+    get('status').textContent = '未能更新，请稍后重试';
+  } finally {
+    clearTimeout(timer);
+    get('refresh').disabled = false;
+  }
+}
+get('refresh').onclick=refresh;
+refresh();
+</script>
+</html>

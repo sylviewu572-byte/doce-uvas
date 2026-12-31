@@ -488,8 +488,8 @@ function strike(at) {
     const envelope = context.createGain()
     oscillator.frequency.value = 350 * ratio
     envelope.gain.setValueAtTime(0, at)
-    envelope.gain.linearRampToValueAtTime(amplitude*1.86, at + .006)
-    envelope.gain.exponentialRampToValueAtTime(.00012, at + life)
+    envelope.gain.linearRampToValueAtTime(amplitude*2.79, at + .006)
+    envelope.gain.exponentialRampToValueAtTime(.00018, at + life)
     oscillator.connect(envelope).connect(context.destination)
     voices.add(oscillator)
     oscillator.onended = () => {
